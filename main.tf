@@ -46,5 +46,15 @@ resource "azurerm_kusto_cluster" "kusto_clusters" {
       minimum_instances = optimized_auto_scale.value.minimum_instances
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

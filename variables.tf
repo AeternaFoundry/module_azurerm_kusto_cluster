@@ -31,6 +31,11 @@ Optional:
     - optimized_auto_scale (block):
         - maximum_instances (required)
         - minimum_instances (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -65,6 +70,12 @@ EOT
     optimized_auto_scale = optional(object({
       maximum_instances = number
       minimum_instances = number
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
