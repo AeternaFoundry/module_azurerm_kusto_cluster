@@ -121,10 +121,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.kusto_clusters : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_clusters : (
         v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+    error_message = "must be one of: \"UserAssigned\", \"SystemAssigned\", \"SystemAssigned, UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.kusto_clusters : (
+        v.identity == null || (v.identity.identity_ids == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -132,7 +148,7 @@ EOT
         contains(["Dev(No SLA)_Standard_D11_v2", "Dev(No SLA)_Standard_E2a_v4", "Standard_D14_v2", "Standard_D11_v2", "Standard_D16d_v5", "Standard_D13_v2", "Standard_D12_v2", "Standard_DS14_v2+4TB_PS", "Standard_DS14_v2+3TB_PS", "Standard_DS13_v2+1TB_PS", "Standard_DS13_v2+2TB_PS", "Standard_D32d_v5", "Standard_D32d_v4", "Standard_EC8ads_v5", "Standard_EC8as_v5+1TB_PS", "Standard_EC8as_v5+2TB_PS", "Standard_EC16ads_v5", "Standard_EC16as_v5+4TB_PS", "Standard_EC16as_v5+3TB_PS", "Standard_E80ids_v4", "Standard_E8a_v4", "Standard_E8ads_v5", "Standard_E8as_v5+1TB_PS", "Standard_E8as_v5+2TB_PS", "Standard_E8as_v4+1TB_PS", "Standard_E8as_v4+2TB_PS", "Standard_E8d_v5", "Standard_E8d_v4", "Standard_E8s_v5+1TB_PS", "Standard_E8s_v5+2TB_PS", "Standard_E8s_v4+1TB_PS", "Standard_E8s_v4+2TB_PS", "Standard_E4a_v4", "Standard_E4ads_v5", "Standard_E4d_v5", "Standard_E4d_v4", "Standard_E16a_v4", "Standard_E16ads_v5", "Standard_E16as_v5+4TB_PS", "Standard_E16as_v5+3TB_PS", "Standard_E16as_v4+4TB_PS", "Standard_E16as_v4+3TB_PS", "Standard_E16d_v5", "Standard_E16d_v4", "Standard_E16s_v5+4TB_PS", "Standard_E16s_v5+3TB_PS", "Standard_E16s_v4+4TB_PS", "Standard_E16s_v4+3TB_PS", "Standard_E64i_v3", "Standard_E2a_v4", "Standard_E2ads_v5", "Standard_E2d_v5", "Standard_E2d_v4", "Standard_L8as_v3", "Standard_L8s", "Standard_L8s_v3", "Standard_L8s_v2", "Standard_L4s", "Standard_L16as_v3", "Standard_L16s", "Standard_L16s_v3", "Standard_L16s_v2", "Standard_L32as_v3", "Standard_L32s_v3"], v.sku.name)
       )
     ])
-    error_message = "must be one of: Dev(No SLA)_Standard_D11_v2, Dev(No SLA)_Standard_E2a_v4, Standard_D14_v2, Standard_D11_v2, Standard_D16d_v5, Standard_D13_v2, Standard_D12_v2, Standard_DS14_v2+4TB_PS, Standard_DS14_v2+3TB_PS, Standard_DS13_v2+1TB_PS, Standard_DS13_v2+2TB_PS, Standard_D32d_v5, Standard_D32d_v4, Standard_EC8ads_v5, Standard_EC8as_v5+1TB_PS, Standard_EC8as_v5+2TB_PS, Standard_EC16ads_v5, Standard_EC16as_v5+4TB_PS, Standard_EC16as_v5+3TB_PS, Standard_E80ids_v4, Standard_E8a_v4, Standard_E8ads_v5, Standard_E8as_v5+1TB_PS, Standard_E8as_v5+2TB_PS, Standard_E8as_v4+1TB_PS, Standard_E8as_v4+2TB_PS, Standard_E8d_v5, Standard_E8d_v4, Standard_E8s_v5+1TB_PS, Standard_E8s_v5+2TB_PS, Standard_E8s_v4+1TB_PS, Standard_E8s_v4+2TB_PS, Standard_E4a_v4, Standard_E4ads_v5, Standard_E4d_v5, Standard_E4d_v4, Standard_E16a_v4, Standard_E16ads_v5, Standard_E16as_v5+4TB_PS, Standard_E16as_v5+3TB_PS, Standard_E16as_v4+4TB_PS, Standard_E16as_v4+3TB_PS, Standard_E16d_v5, Standard_E16d_v4, Standard_E16s_v5+4TB_PS, Standard_E16s_v5+3TB_PS, Standard_E16s_v4+4TB_PS, Standard_E16s_v4+3TB_PS, Standard_E64i_v3, Standard_E2a_v4, Standard_E2ads_v5, Standard_E2d_v5, Standard_E2d_v4, Standard_L8as_v3, Standard_L8s, Standard_L8s_v3, Standard_L8s_v2, Standard_L4s, Standard_L16as_v3, Standard_L16s, Standard_L16s_v3, Standard_L16s_v2, Standard_L32as_v3, Standard_L32s_v3"
+    error_message = "must be one of: \"Dev(No SLA)_Standard_D11_v2\", \"Dev(No SLA)_Standard_E2a_v4\", \"Standard_D14_v2\", \"Standard_D11_v2\", \"Standard_D16d_v5\", \"Standard_D13_v2\", \"Standard_D12_v2\", \"Standard_DS14_v2+4TB_PS\", \"Standard_DS14_v2+3TB_PS\", \"Standard_DS13_v2+1TB_PS\", \"Standard_DS13_v2+2TB_PS\", \"Standard_D32d_v5\", \"Standard_D32d_v4\", \"Standard_EC8ads_v5\", \"Standard_EC8as_v5+1TB_PS\", \"Standard_EC8as_v5+2TB_PS\", \"Standard_EC16ads_v5\", \"Standard_EC16as_v5+4TB_PS\", \"Standard_EC16as_v5+3TB_PS\", \"Standard_E80ids_v4\", \"Standard_E8a_v4\", \"Standard_E8ads_v5\", \"Standard_E8as_v5+1TB_PS\", \"Standard_E8as_v5+2TB_PS\", \"Standard_E8as_v4+1TB_PS\", \"Standard_E8as_v4+2TB_PS\", \"Standard_E8d_v5\", \"Standard_E8d_v4\", \"Standard_E8s_v5+1TB_PS\", \"Standard_E8s_v5+2TB_PS\", \"Standard_E8s_v4+1TB_PS\", \"Standard_E8s_v4+2TB_PS\", \"Standard_E4a_v4\", \"Standard_E4ads_v5\", \"Standard_E4d_v5\", \"Standard_E4d_v4\", \"Standard_E16a_v4\", \"Standard_E16ads_v5\", \"Standard_E16as_v5+4TB_PS\", \"Standard_E16as_v5+3TB_PS\", \"Standard_E16as_v4+4TB_PS\", \"Standard_E16as_v4+3TB_PS\", \"Standard_E16d_v5\", \"Standard_E16d_v4\", \"Standard_E16s_v5+4TB_PS\", \"Standard_E16s_v5+3TB_PS\", \"Standard_E16s_v4+4TB_PS\", \"Standard_E16s_v4+3TB_PS\", \"Standard_E64i_v3\", \"Standard_E2a_v4\", \"Standard_E2ads_v5\", \"Standard_E2d_v5\", \"Standard_E2d_v4\", \"Standard_L8as_v3\", \"Standard_L8s\", \"Standard_L8s_v3\", \"Standard_L8s_v2\", \"Standard_L4s\", \"Standard_L16as_v3\", \"Standard_L16s\", \"Standard_L16s_v3\", \"Standard_L16s_v2\", \"Standard_L32as_v3\", \"Standard_L32s_v3\""
   }
   validation {
     condition = alltrue([
@@ -180,7 +196,7 @@ EOT
         v.language_extension == null || alltrue([for item in v.language_extension : (contains(["PYTHON", "R"], item.name))])
       )
     ])
-    error_message = "must be one of: PYTHON, R"
+    error_message = "must be one of: \"PYTHON\", \"R\""
   }
   validation {
     condition = alltrue([
@@ -188,7 +204,7 @@ EOT
         v.language_extension == null || alltrue([for item in v.language_extension : (contains(["PythonCustomImage", "Python3_11_7", "Python3_11_7_DL", "Python3_10_8", "Python3_10_8_DL", "Python3_6_5", "R"], item.image))])
       )
     ])
-    error_message = "must be one of: PythonCustomImage, Python3_11_7, Python3_11_7_DL, Python3_10_8, Python3_10_8_DL, Python3_6_5, R"
+    error_message = "must be one of: \"PythonCustomImage\", \"Python3_11_7\", \"Python3_11_7_DL\", \"Python3_10_8\", \"Python3_10_8_DL\", \"Python3_6_5\", \"R\""
   }
   validation {
     condition = alltrue([
@@ -196,7 +212,7 @@ EOT
         v.public_ip_type == null || (contains(["DualStack", "IPv4"], v.public_ip_type))
       )
     ])
-    error_message = "must be one of: DualStack, IPv4"
+    error_message = "must be one of: \"DualStack\", \"IPv4\""
   }
   validation {
     condition = alltrue([
@@ -214,6 +230,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
